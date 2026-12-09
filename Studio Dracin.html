@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Dracin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: studio produksi drama pendek — rapi, cepat, sedikit dramatis
+   IDEA: papan storyboard + naskah produksi duanju vertikal
+   PICTURE: grid frame 9:16 bernomor dengan timecode, di bawah header pernis merah
+   COLOUR and TYPE: merah pernis dominan, tinta gelap, aksen emas; Noto Serif SC + Plus Jakarta Sans
+   LAYOUT: header langkah 1–5, satu panel kerja per langkah, storyboard grid */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#130b0c);--panel:light-dark(#f7f2ef,#1f1415);--line:light-dark(#e6dcd7,#3a2a2b);
+--ink:light-dark(#1d1415,#f3ebe7);--mute:light-dark(#6d5e5c,#b5a5a2);
+--red:light-dark(#a8121a,#8a1017);--red2:light-dark(#c8202a,#c5323a);--gold:light-dark(#b97a0c,#e3a92e);--on:#fff6ee}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif SC",Georgia,serif;line-height:1.1;text-wrap:balance;margin:0}
+.top{background:var(--red);color:var(--on);padding:22px max(4vw,16px) 0}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;max-width:1240px;margin:auto}
+.brand h1{font-size:clamp(28px,4vw,40px)}
+.brand p{margin:0;opacity:.85;font-size:15px}
+.ai{margin-left:auto;font-size:13px;padding:4px 12px;border-radius:99px;background:rgba(0,0,0,.25)}
+.steps{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:18px auto 0}
+.steps button{flex:none;background:transparent;color:var(--on);border:0;border-radius:10px 10px 0 0;padding:12px 18px;font-weight:600;font-size:15px;font-family:inherit;cursor:pointer;opacity:.8;min-height:44px}
+.steps button b{font-family:"Noto Serif SC",serif;color:var(--gold);margin-right:6px}
+.steps button.on{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1240px;margin:auto;padding:28px max(4vw,16px) 80px}
+section{display:none}section.on{display:block}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.head h2{font-size:clamp(24px,3vw,32px)}.head p{margin:6px 0 0;color:var(--mute);max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:5px}
+input,select,textarea{width:100%;font-size:16px;line-height:1.45;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{resize:vertical;min-height:80px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.full{grid-column:1/-1}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;font-size:15px;font-family:inherit;cursor:pointer}
+.btn.pri{background:var(--red2);border-color:var(--red2);color:#fff}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:wait}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.result{margin-top:24px;display:grid;gap:14px}
+.status{font-size:14px;color:var(--gold);min-height:22px}
+.note{font-size:13px;color:var(--mute)}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.char{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px}
+.slot{aspect-ratio:3/4;border-radius:10px;background:linear-gradient(160deg,#3a1215,#150a0b);color:var(--gold);display:grid;place-items:center;font:800 30px "Noto Serif SC",serif;cursor:pointer;overflow:hidden;border:0;padding:0}
+.slot img{width:100%;height:100%;object-fit:cover}
+.char .f{display:grid;gap:8px}
+.eps{display:grid;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-family:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--red2);border-color:var(--red2);color:#fff}
+.cx[hidden]{display:none}
+.xrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) 40px;gap:6px}
+.xrow .btn{padding:0;justify-content:center}
+.warn{border-color:var(--gold);margin-bottom:14px;font-size:14px}
+.ep{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;align-items:start}
+.ep .n{font:800 28px "Noto Serif SC",serif;color:var(--red2)}
+.ep .f{display:grid;gap:8px}
+.badge{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:16px}
+.scene{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.frame{position:relative;aspect-ratio:9/16;max-height:360px;width:100%;background:radial-gradient(120% 80% at 30% 20%,#5b1a1e,#180b0c 70%);color:var(--on);border:0;padding:0;cursor:pointer;display:block}
+.frame.wide{aspect-ratio:16/9}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame .no{position:absolute;left:14px;top:8px;font:800 54px "Noto Serif SC",serif;color:var(--gold);text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.frame .tc{position:absolute;right:10px;top:12px;font-size:12px;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.frame .hint{position:absolute;inset:auto 0 0 0;padding:28px 14px 12px;font-size:13px;background:linear-gradient(transparent,rgba(0,0,0,.75));text-align:left}
+.sb{padding:14px;display:grid;gap:8px;font-size:14px;flex:1}
+.sb .loc{font-weight:700}
+.sb .cam{color:var(--mute);font-size:13px}
+.dl{border-left:3px solid var(--gold);padding-left:10px}
+.dl i{color:var(--mute);font-size:13px;display:block}
+.sb .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+details summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--red2);padding:4px 0}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.5 ui-monospace,Menlo,monospace;max-height:340px;overflow:auto}
+.empty{padding:40px;text-align:center;border:2px dashed var(--line);border-radius:14px;color:var(--mute)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;padding:16px;z-index:9}
+.ov.on{display:grid}
+.dlg{background:var(--bg);border-radius:16px;width:min(720px,100%);max-height:92vh;overflow:auto;padding:22px;display:grid;gap:12px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){.ep{grid-template-columns:minmax(0,1fr)}.ep .n{font-size:22px}.char{grid-template-columns:72px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>Studio Dracin</h1><p>Konsep → karakter → episode → storyboard 10 detik → prompt Omni Flash</p><span class="ai" id="aiBadge">Menghubungkan AI…</span></div>
+  <nav class="steps" id="steps">
+    <button data-s="konsep" class="on"><b>1</b>Konsep</button>
+    <button data-s="karakter"><b>2</b>Karakter</button>
+    <button data-s="episode"><b>3</b>Episode</button>
+    <button data-s="board"><b>4</b>Storyboard</button>
+    <button data-s="ekspor"><b>5</b>Ekspor</button>
+  </nav>
+</header>
+<main>
+<section id="s-konsep" class="on">
+  <div class="head"><div><h2>Konsep & jenis cerita</h2><p>Tulis ide kasar, pilih genre dan format. AI menyusun judul, logline, sinopsis, hook, dan para karakter.</p></div></div>
+  <div class="grid" id="konsepForm">
+    <div class="full"><label for="k-ide">Ide cerita</label><textarea id="k-ide" data-k="ide" rows="3"></textarea></div>
+    <div><label for="k-genre">Genre</label><select id="k-genre" data-k="genre"></select></div>
+    <div class="cx" data-for="genre"><label for="k-genc">Genre sendiri</label><input id="k-genc" data-k="genre_custom" placeholder="Contoh: dokter genius, ojol jadi miliarder"></div>
+    <div><label for="k-neg">Negara / budaya</label><select id="k-neg" data-k="negara"></select></div>
+    <div class="cx" data-for="negara"><label for="k-negc">Nama negara / budaya</label><input id="k-negc" data-k="negara_custom" placeholder="Contoh: Singapura, Brunei, Arab Saudi"></div>
+    <div><label for="k-era">Latar waktu</label><select id="k-era" data-k="era"></select></div>
+    <div><label for="k-nada">Nada</label><select id="k-nada" data-k="nada"></select></div>
+    <div><label for="k-gaya">Gaya visual</label><select id="k-gaya" data-k="gaya"></select></div>
+    <div><label for="k-eps">Jumlah episode</label><input id="k-eps" data-k="episode" type="number" min="1" max="100"></div>
+    <div><label for="k-sc">Scene per episode (10 dtk/scene)</label><input id="k-sc" data-k="scene" type="number" min="2" max="18"></div>
+    <div><label for="k-rasio">Rasio</label><select id="k-rasio" data-k="rasio"><option value="9:16">9:16 vertikal</option><option value="16:9">16:9 horizontal</option></select></div>
+    <div><label for="k-bhs">Bahasa dialog</label><select id="k-bhs" data-k="bahasa"></select></div>
+    <div class="cx" data-for="bahasa"><label for="k-bhsc">Bahasa sendiri</label><input id="k-bhsc" data-k="bahasa_custom" placeholder="Contoh: Batak, Bugis, Arab"></div>
+    <div class="full"><label for="k-lat">Detail latar custom (opsional)</label><input id="k-lat" data-k="latar_custom" placeholder="Contoh: kota Medan, keluarga Batak kaya raya; atau Seoul tahun 2040 yang futuristik"></div>
+    <div class="full"><label>Referensi gaya (pilih beberapa)</label><div class="chips" id="refs"></div></div>
+    <div class="full"><label for="k-refl">Referensi lain</label><input id="k-refl" data-k="ref_lain" placeholder="Judul drama/film, palet warna, sutradara, suasana…"></div>
+  </div>
+  <div class="row" style="margin-top:16px"><button class="btn pri" id="genKonsep">Generate konsep</button><span class="note" id="durasi"></span></div>
+  <div class="status" id="st-konsep"></div>
+  <div class="result card">
+    <div><label for="k-judul">Judul</label><input id="k-judul" data-k="judul"></div>
+    <div><label for="k-log">Logline</label><textarea id="k-log" data-k="logline" rows="2"></textarea></div>
+    <div><label for="k-sin">Sinopsis</label><textarea id="k-sin" data-k="sinopsis" rows="4"></textarea></div>
+    <div><label for="k-hook">Hook 10 detik pertama</label><textarea id="k-hook" data-k="hook" rows="2"></textarea></div>
+    <div><label for="k-gen">Gaya visual (bahasa Inggris, dipakai di semua prompt)</label><textarea id="k-gen" data-k="gaya_en" rows="2"></textarea></div>
+  </div>
+</section>
+
+<section id="s-karakter">
+  <div class="head"><div><h2>Karakter</h2><p>Deskripsi visual (bahasa Inggris) dipakai di setiap prompt agar wajah dan kostum konsisten. Buat gambar <i>character sheet</i>, lalu unggah hasilnya sebagai referensi untuk Omni Flash.</p></div>
+  <div class="row"><button class="btn pri" id="fitChars">Sesuaikan dengan latar</button><button class="btn" id="addColAll">Tambah kolom ke semua</button><button class="btn" id="addChar">Tambah karakter</button></div></div>
+  <div class="status" id="st-c"></div>
+  <div id="latarNote"></div>
+  <div class="chars" id="chars"></div>
+  <datalist id="xkeys"><option>Usia</option><option>Suku / etnis</option><option>Tinggi badan</option><option>Bentuk tubuh</option><option>Warna kulit</option><option>Gaya rambut</option><option>Hijab / penutup kepala</option><option>Kostum alternatif</option><option>Aksesori khas</option><option>Suara / aksen</option><option>Profesi</option><option>Status sosial</option><option>Agama</option><option>Kebiasaan khas</option><option>Bekas luka / tanda lahir</option><option>Hubungan dengan tokoh lain</option></datalist>
+</section>
+
+<section id="s-episode">
+  <div class="head"><div><h2>Outline episode</h2><p>Setiap episode diakhiri cliffhanger. Outline dibuat bertahap, 10 episode per putaran.</p></div>
+  <div class="row"><button class="btn pri" id="genOutline">Generate outline</button><button class="btn" id="addEp">Tambah episode</button></div></div>
+  <div class="status" id="st-ep"></div>
+  <div class="eps" id="eps"></div>
+</section>
+
+<section id="s-board">
+  <div class="head"><div><h2 id="bTitle">Storyboard</h2><p id="bSum"></p></div>
+  <div class="row"><label for="epSel" style="margin:0">Episode</label><select id="epSel" style="width:auto"></select>
+  <button class="btn pri" id="genScenes">Generate scene</button><button class="btn" id="genAll">Generate semua yang kosong</button><button class="btn" id="addScene">Tambah scene</button></div></div>
+  <div class="status" id="st-b"></div>
+  <div class="board" id="board"></div>
+</section>
+
+<section id="s-ekspor">
+  <div class="head"><div><h2>Ekspor prompt</h2><p>Seluruh prompt gambar dan prompt Omni Flash per scene, urut per episode.</p></div>
+  <div class="row"><button class="btn pri" id="copyAll">Salin semua</button><button class="btn" id="dlTxt">Unduh .txt</button><button class="btn" id="dlJson">Unduh proyek .json</button><label class="btn" style="margin:0;color:var(--ink);font-size:15px">Impor .json<input type="file" id="imp" accept=".json,application/json" hidden></label><button class="btn" id="reset">Proyek baru</button></div></div>
+  <pre id="allTxt" style="max-height:none"></pre>
+</section>
+</main>
+
+<div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="imgIn" accept="image/*" hidden>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const CUSTOM='Lainnya (tulis sendiri)';
+const OPT={
+ genre:['CEO & pernikahan kontrak','Balas dendam istri yang dibuang','Identitas tersembunyi (pewaris rahasia)','Menantu yang diremehkan','Pelakor & perselingkuhan','Anak yang tertukar','Menantu vs mertua','Keluarga kaya & perebutan warisan','Transmigrasi ke dalam novel','Reinkarnasi / kembali ke masa lalu','Intrik istana & kerajaan','Silat / wuxia / persilatan','Fantasi / kultivasi / mitologi','Horor mistis & santet','Azab & religi','Romansa kampus / SMA','Sistem / cheat kekuatan','Misteri & thriller',CUSTOM],
+ neg:{
+  'China':{d:'Chinese short drama (duanju)',b:'Mandarin',n:'nama Tionghoa dalam pinyin',e:{m:'contemporary China, luxurious modern city like Shanghai, glass towers, upscale interiors',h:'ancient Chinese dynasty, palaces, hanfu costumes, red lanterns, wooden architecture',f:'Chinese xianxia cultivation world, floating mountains, flowing silk robes, mystical glow',o:'1930s Republic of China Shanghai, qipao, art deco, vintage cars',r:'rural Chinese village, terraced fields, courtyard houses'}},
+  'Indonesia':{d:'Indonesian vertical short drama',b:'Indonesia',n:'nama Indonesia yang sesuai suku/daerahnya (Jawa, Sunda, Batak, Minang, Bugis, Tionghoa-Indonesia, dll.)',e:{m:'contemporary Jakarta, high-rise office towers, luxury villas, busy traffic, malls and street warungs',h:'Javanese kingdom era (Majapahit / Mataram), keraton palace, batik and kebaya, gamelan, stone temples',f:'Indonesian folklore fantasy world, mystical Javanese forest, keris, sea goddess legends, glowing spirits',o:'Dutch colonial-era Batavia and 1950s–70s Indonesia, kebaya, colonial buildings, ontel bicycles',r:'Indonesian kampung village, rice paddies, joglo and wooden houses, small mosque, motorbikes'}},
+  'Korea Selatan':{d:'Korean short drama (K-drama style)',b:'Korea',n:'nama Korea (marga + nama, mis. Kang Ji-woo)',e:{m:'contemporary Seoul, Gangnam glass towers, chaebol mansion, Han River at night, cafes',h:'Joseon dynasty Korea, hanok palaces, hanbok, gat hats, royal court',f:'Korean folklore fantasy, gumiho fox spirits, dokkaebi, misty mountains, shaman rituals',o:'1970s–80s Korea, retro Seoul streets, vintage school uniforms',r:'rural Korean seaside village, hanok houses, fishing port'}},
+  'Filipina':{d:'Filipino short drama (teleserye style)',b:'Tagalog',n:'nama Filipina (nama depan Inggris/Spanyol + marga Spanyol/Tagalog)',e:{m:'contemporary Metro Manila and BGC, high-rise condos, jeepneys, malls, rich hacienda family mansion',h:'Spanish colonial Philippines 1890s, baro\'t saya, barong, Intramuros stone walls, haciendas',f:'Philippine folklore fantasy, diwata, aswang, enchanted forest kingdoms',o:'1950s–70s Philippines, vintage Manila, barong tagalog, old cinemas',r:'Philippine barrio, nipa huts, rice terraces, coconut groves, fiesta decorations'}},
+  'Malaysia':{d:'Malaysian short drama',b:'Melayu',n:'nama Melayu, Tionghoa-Malaysia, atau India-Malaysia',e:{m:'contemporary Kuala Lumpur, Petronas Towers skyline, upscale condos, mamak stalls',h:'Malacca Sultanate era, royal istana, baju kurung and songket, keris, carved wooden Malay palaces',f:'Malay folklore fantasy, hidden bunian realm, pontianak, misty rainforest',o:'1950s–60s Malaya, retro kebaya, old shophouses, vintage cars',r:'Malaysian kampung, wooden stilt houses, paddy fields, palm plantations'}},
+  'Thailand':{d:'Thai short drama (lakorn style)',b:'Thai',n:'nama Thai (nama + nama panggilan)',e:{m:'contemporary Bangkok, Sukhumvit high-rises, riverside mansions, tuk-tuks',h:'Ayutthaya kingdom, golden temples, chut thai costumes, royal court',f:'Thai folklore fantasy, naga serpents, spirit houses, temple ghosts',o:'1960s Bangkok, retro streets, vintage cars',r:'rural Isan village, rice fields, wooden stilt houses'}},
+  'Jepang':{d:'Japanese short drama (J-drama style)',b:'Jepang',n:'nama Jepang (marga + nama)',e:{m:'contemporary Tokyo, Shinjuku neon, minimalist apartments, corporate offices',h:'Edo-period Japan, samurai, kimono, castles, tatami rooms',f:'Japanese yokai fantasy, shrines, foxfire, misty forests',o:'Showa-era 1960s Japan, retro streets, vintage trains',r:'Japanese countryside, rice fields, small shrine, wooden houses'}},
+  'Vietnam':{d:'Vietnamese short drama',b:'Vietnam',n:'nama Vietnam',e:{m:'contemporary Ho Chi Minh City, skyscrapers, motorbike traffic, rooftop bars',h:'Nguyen dynasty, Hue imperial citadel, ao dai and ao nhat binh',f:'Vietnamese legend fantasy, dragons, lotus ponds, misty Ha Long bay',o:'1960s Saigon, retro ao dai, vintage scooters',r:'Mekong Delta village, floating markets, rice fields'}},
+  'India':{d:'Indian short drama',b:'Hindi',n:'nama India',e:{m:'contemporary Mumbai, luxury high-rises, joint-family mansion, busy streets',h:'Mughal / Rajput royal era, palaces, lehenga and sherwani, jewelry',f:'Indian mythology fantasy, temples, divine glow, ancient forests',o:'1970s Bombay, retro cinema style',r:'Rajasthan or Punjab village, havelis, mustard fields'}},
+  'Turki':{d:'Turkish short drama (dizi style)',b:'Turki',n:'nama Turki',e:{m:'contemporary Istanbul, Bosphorus waterfront mansions, luxury offices',h:'Ottoman palace era, harem, kaftans, mosques and courtyards',f:'Anatolian folklore fantasy, djinn, ancient ruins',o:'1970s Istanbul, retro cafes, vintage cars',r:'Anatolian village, stone houses, rolling hills'}},
+  'Amerika / Eropa':{d:'Western vertical short drama (ReelShort style)',b:'Inggris',n:'nama Barat (Inggris/Amerika/Eropa)',e:{m:'contemporary New York or Los Angeles, penthouses, corporate towers',h:'medieval European kingdom, castles, gowns and armor',f:'Western fantasy world, werewolves and vampires, dark forests',o:'1950s America, diners, vintage cars',r:'small-town America, farms, wooden porches'}},
+  [CUSTOM]:{d:'',b:'Inggris',n:'nama yang sesuai budaya negara tersebut',e:{}}
+ },
+ era:{'Modern':'m','Kerajaan / historis':'h','Fantasi / mitologi':'f','Era lama (1920–1970-an)':'o','Pedesaan / kampung':'r',[CUSTOM]:''},
+ eraEn:{m:'contemporary city life',h:'historical royal era',f:'folklore fantasy world',o:'retro era 1920s–1970s',r:'rural village life'},
+ lang:{Mandarin:'Mandarin Chinese (hanzi)',Kanton:'Cantonese (hanzi)',Indonesia:'Indonesian',Jawa:'Javanese',Sunda:'Sundanese',Korea:'Korean (hangul)',Tagalog:'Tagalog / Filipino',Melayu:'Malay',Thai:'Thai (Thai script)',Jepang:'Japanese (kanji/kana)',Vietnam:'Vietnamese',Hindi:'Hindi',Turki:'Turkish',Inggris:'English',[CUSTOM]:''},
+ ref:{'Dracin / duanju (ReelShort, DramaBox)':'glossy Chinese vertical short-drama look','Drakor (K-drama)':'polished K-drama cinematography, soft pastel grading','Sageuk Korea':'Korean period drama look, rich hanbok colors, palace symmetry','Sinetron Indonesia':'Indonesian sinetron melodrama, bold emotional close-ups and dramatic zooms','FTV Indonesia':'bright Indonesian FTV romance look','Film horor Indonesia':'Indonesian horror atmosphere, dim tungsten light, eerie shadows','Film religi Indonesia':'warm Indonesian religious drama look, soft golden light','Teleserye Filipina':'Filipino teleserye melodrama, warm tones','Drama Melayu (slot Akasia)':'Malaysian TV drama look, warm natural light','Lakorn Thailand':'Thai lakorn style, vivid colors, heightened melodrama','J-drama':'Japanese drama look, natural light, muted clean palette','Bollywood':'Bollywood saturated colors, grand staging','Dizi Turki':'Turkish dizi look, golden-hour light, intense stares','Telenovela Latin':'telenovela melodrama, saturated warm colors','Wuxia klasik':'classic wuxia film look, flowing fabrics, wire-work action','Neo-noir / thriller':'neo-noir thriller look, hard shadows and neon','Anime / donghua':'anime-inspired framing and color'},
+ nada:['Dramatis & emosional','Manis & romantis','Tegang & penuh twist','Lucu & ringan','Gelap & penuh dendam','Religius & menyentuh','Horor & mencekam'],
+ gaya:{'Sinematik realistis':'Photorealistic cinematic look like a premium vertical short drama, glossy color grade, soft key light, shallow depth of field','Anime 2.5D':'Semi-realistic 2.5D anime style, clean lines, luminous lighting, detailed backgrounds','Ilustrasi guohua':'Chinese ink-painting inspired illustration, soft washes, elegant linework','3D donghua':'High-end Chinese 3D donghua animation style, detailed shading, dramatic lighting'}
+};
+const SAMPLE={step:'board',cur:0,konsep:{ide:'Pengantin wanita dipermalukan di hari pernikahannya karena calon suami CEO memilih adik tirinya. Ternyata ia cucu rahasia pemilik konglomerat terbesar dan kembali untuk membalas.',genre:'Balas dendam istri yang dibuang',genre_custom:'',negara:'China',negara_custom:'',era:'Modern',latar_custom:'',ref:['Dracin / duanju (ReelShort, DramaBox)'],ref_lain:'',bahasa_custom:'',nada:'Dramatis & emosional',gaya:'Sinematik realistis',episode:30,scene:6,rasio:'9:16',bahasa:'Mandarin',judul:'Pengantin yang Dibuang, Pewaris yang Kembali',logline:'Ditinggal di altar demi adik tirinya, Lin Wan\'er menemukan bahwa dirinya pewaris Grup Lin, lalu kembali untuk meruntuhkan pria yang mempermalukannya.',sinopsis:'Di depan ratusan tamu, CEO Gu Chen membatalkan pernikahan dan memamerkan hubungannya dengan Su Meili, adik tiri Lin Wan\'er. Malam itu juga, asisten kakek kandung Wan\'er menjemputnya: ia adalah cucu tunggal pemilik Grup Lin. Tiga tahun kemudian ia kembali sebagai direktur baru, merebut proyek Gu Chen satu per satu, sementara kebenaran tentang kematian ibunya mulai terkuak.',hook:'Layar raksasa di aula pernikahan menampilkan foto mesra calon suami dengan adik tiri pengantin.',gaya_en:'Photorealistic cinematic look like a premium vertical short drama, glossy color grade, soft key light, shallow depth of field'},
+ karakter:[{id:'c1',nama:'Lin Wan\'er',peran:'Protagonis',deskripsi:'25 tahun. Lembut di luar, tajam di dalam; diam-diam cerdas soal bisnis.',visual_en:'25-year-old Chinese woman, slender, long straight black hair, delicate oval face, calm almond eyes, small mole under left eye; white lace wedding gown with long veil',img:'',extra:[{k:'Kostum alternatif',v:'Sharp white blazer suit and pearl earrings (after her return)'},{k:'Suara / aksen',v:'Soft but steady, cold when angry'}]},
+  {id:'c2',nama:'Gu Chen',peran:'Mantan tunangan, CEO',deskripsi:'30 tahun. Dingin, ambisius, mengira Wan\'er tak berguna.',visual_en:'30-year-old Chinese man, tall, sharp jawline, short swept-back black hair, cold narrow eyes; tailored black three-piece suit, silver tie pin, luxury watch',img:''},
+  {id:'c3',nama:'Su Meili',peran:'Antagonis, adik tiri',deskripsi:'23 tahun. Manis di depan orang, licik di belakang.',visual_en:'23-year-old Chinese woman, wavy chestnut hair to shoulders, doe eyes, glossy red lips; tight champagne-colored satin dress, diamond necklace',img:''}],
+ eps:[{id:'e1',judul:'Pernikahan yang Dibatalkan',ringkasan:'Gu Chen membatalkan pernikahan di depan tamu dan memamerkan Su Meili. Wan\'er pergi dengan kepala tegak.',cliffhanger:'Mobil hitam berhenti di depannya: "Nona Lin, kakek Anda menunggu."',scenes:[
+  {id:'s1',lokasi:'Aula pernikahan hotel mewah',waktu:'Malam',kamera_en:'Wide shot, slow dolly-in',aksi:'Wan\'er berdiri sendirian di altar. Layar raksasa di belakangnya tiba-tiba menampilkan foto mesra Gu Chen dan Su Meili.',beats_en:['Wide shot of a grand wedding hall, guests whispering, Lin Wan\'er alone at the altar in a white gown','The giant LED screen behind her flips to a photo of Gu Chen kissing Su Meili; gasps ripple through the crowd','Camera pushes in on Lin Wan\'er\'s face as a single tear falls but her jaw tightens'],visual_en:'Grand hotel wedding hall at night with crystal chandeliers and red-and-gold decor; Lin Wan\'er stands alone at the altar, a huge LED screen glowing behind her, guests blurred in the foreground',tokoh:['Lin Wan\'er'],dialog:[],audio_en:'Murmuring crowd, a sharp collective gasp, low ominous string swell',emosi:'Terhina',img:''},
+  {id:'s2',lokasi:'Lorong tengah aula',waktu:'Malam',kamera_en:'Medium shot, handheld tracking backward',aksi:'Gu Chen berjalan masuk menggandeng Su Meili dan mengumumkan pembatalan.',beats_en:['Doors swing open; Gu Chen walks down the aisle with Su Meili on his arm','He stops in front of Lin Wan\'er and speaks coldly','Su Meili leans on his shoulder with a fake sympathetic smile'],visual_en:'Gu Chen and Su Meili walk arm in arm down a rose-petal aisle toward the altar, guests turning their heads, warm chandelier light',tokoh:['Gu Chen','Su Meili'],dialog:[{tokoh:'Gu Chen',teks:'这场婚礼，取消。',arti:'Pernikahan ini dibatalkan.'},{tokoh:'Su Meili',teks:'姐姐，别怪我。',arti:'Kakak, jangan salahkan aku.'}],audio_en:'Echoing footsteps, crowd falls silent, single piano note',emosi:'Dingin, sombong',img:''},
+  {id:'s3',lokasi:'Altar',waktu:'Malam',kamera_en:'Close-up on hands, then low-angle medium close-up',aksi:'Wan\'er melepas cincin dan menjatuhkannya ke gelas sampanye Gu Chen, lalu berbalik pergi.',beats_en:['Close-up: Lin Wan\'er slowly slides the diamond ring off her finger','She drops it into Gu Chen\'s champagne glass with a clear clink','Low angle: she lifts her chin, speaks, and turns away, veil flowing'],visual_en:'Close-up of a diamond ring dropping into a champagne glass held by Gu Chen, Lin Wan\'er\'s determined face in soft focus behind',tokoh:['Lin Wan\'er','Gu Chen'],dialog:[{tokoh:'Lin Wan\'er',teks:'顾辰，你会后悔的。',arti:'Gu Chen, kau akan menyesal.'}],audio_en:'Crisp glass clink, silence, then rising dramatic drums',emosi:'Tegar',img:''}]},
+  {id:'e2',judul:'Cucu Tunggal Grup Lin',ringkasan:'Wan\'er bertemu kakek kandungnya yang sekarat dan mengetahui ibunya dibunuh.',cliffhanger:'Rekaman CCTV lama menampilkan wajah ibu Su Meili di lokasi kecelakaan.',scenes:[]},
+  {id:'e3',judul:'Tiga Tahun Kemudian',ringkasan:'Wan\'er kembali sebagai direktur Grup Lin dan muncul di rapat tender melawan Gu Chen.',cliffhanger:'Gu Chen mengenalinya dan memegang pergelangan tangannya.',scenes:[]}]};
+function migrate(s){const k=s.konsep,old={'Modern (kota besar China)':'Modern','Dinasti kuno':'Kerajaan / historis','Xianxia / fantasi':'Fantasi / mitologi','Republik (Shanghai 1930-an)':'Era lama (1920–1970-an)'};
+ if(!k.negara){k.negara='China';if(old[k.era])k.era=old[k.era]}
+ if(!(k.era in OPT.era))k.era='Modern';
+ for(const f of ['negara_custom','genre_custom','bahasa_custom','latar_custom','ref_lain'])if(k[f]==null)k[f]='';
+ if(!Array.isArray(k.ref))k.ref=[];
+ if(!OPT.genre.includes(k.genre)){k.genre_custom=k.genre||'';k.genre=CUSTOM}
+ if(!(k.bahasa in OPT.lang)){k.bahasa_custom=k.bahasa||'';k.bahasa=CUSTOM}
+ if(!(k.negara in OPT.neg)){k.negara_custom=k.negara;k.negara=CUSTOM}
+ s.karakter.forEach(c=>{if(!Array.isArray(c.extra))c.extra=[]});
+ if(s.charLatar==null)s.charLatar=s.karakter.length?`${k.negara===CUSTOM?k.negara_custom:k.negara} · ${k.era}`:'';
+ return s}
+let S;try{S=JSON.parse(localStorage.getItem('dracin-v1'))}catch(e){}
+if(!S||!S.konsep)S=structuredClone(SAMPLE);
+try{migrate(S)}catch(e){S=migrate(structuredClone(SAMPLE))}
+let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('dracin-v1',JSON.stringify(S))}catch(e){toast('Penyimpanan browser penuh; unduh .json untuk aman')}},300)};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)};
+const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+let AI=null,DL=null;
+use('sample').then(s=>{AI=s;$('#aiBadge').textContent=s?'AI aktif':'Mode manual (AI tidak tersedia)';document.querySelectorAll('#genKonsep,#genOutline,#genScenes,#genAll,#fitChars').forEach(b=>b.hidden=!s)});
+use('downloads').then(d=>{DL=d;if(!d){$('#dlTxt').hidden=true;$('#dlJson').hidden=true}});
+
+/* ---------- prompt builders ---------- */
+const K=()=>S.konsep;
+const countryName=()=>K().negara===CUSTOM?(K().negara_custom||'custom country'):K().negara;
+const genreTxt=()=>K().genre===CUSTOM?(K().genre_custom||'drama'):K().genre;
+const bhs=()=>K().bahasa===CUSTOM?(K().bahasa_custom||'Inggris'):K().bahasa;
+const latarKey=()=>`${countryName()} · ${K().era}`;
+const dramaEn=()=>{const n=OPT.neg[K().negara];return n&&n.d?n.d:`${countryName()} vertical short drama`};
+const eraEn=()=>{const k=K(),n=OPT.neg[k.negara]||{e:{}},key=OPT.era[k.era];let s=key&&n.e[key]?n.e[key]:(key?`${countryName()}, ${OPT.eraEn[key]}`:countryName());return [s,k.latar_custom].filter(Boolean).join('; ')};
+const refsEn=()=>{const k=K();return [...(k.ref||[]).map(r=>OPT.ref[r]).filter(Boolean),k.ref_lain].filter(Boolean).join(', ')};
+const gayaEn=()=>{const b=(K().gaya_en||OPT.gaya[K().gaya]||'').trim().replace(/\.+$/,''),r=refsEn().replace(/\.+$/,'');return b+(r?`. Style references: ${r}`:'')};
+const an=s=>(/^[aeiou]/i.test(s)?'an ':'a ')+s;
+const langEn=()=>OPT.lang[K().bahasa]||K().bahasa_custom||'English';
+const xtra=c=>(c.extra||[]).filter(x=>x.k&&x.v).map(x=>`${x.k}: ${x.v}`).join('; ');
+const charLine=c=>[c.visual_en,xtra(c)].filter(Boolean).join('; ');
+const charsOf=sc=>(sc.tokoh||[]).map(n=>S.karakter.find(c=>c.nama.trim().toLowerCase()===String(n).trim().toLowerCase())||{nama:n,visual_en:''});
+const tc=s=>{const m=Math.floor(s/60),r=s%60;return String(m).padStart(2,'0')+':'+String(r).padStart(2,'0')};
+const realistic=()=>/Photoreal/i.test(gayaEn());
+function charPrompt(c){return `Character reference sheet for ${an(dramaEn())}, ${K().rasio==='9:16'?'vertical':'wide'} layout: full-body front view, side view, three-quarter view and a close-up portrait of the same person. ${charLine(c)}. Setting context: ${eraEn()}. ${gayaEn()}. Neutral light-grey studio background, even lighting, consistent face and outfit across all views, no text, no watermark.`}
+function imgPrompt(sc){const ch=charsOf(sc).filter(c=>charLine(c)).map(c=>`${c.nama}: ${charLine(c)}`).join(' | ');
+ return `Cinematic film still, ${K().rasio==='9:16'?'vertical 9:16':'horizontal 16:9'} frame. ${gayaEn()}. ${sc.visual_en||sc.aksi}. ${ch?'Characters — '+ch+'.':''} World: ${eraEn()}. Camera: ${sc.kamera_en||'medium shot'}. Mood: ${sc.emosi||'dramatic'}. ${realistic()?'35mm lens, ':''}high detail, no text, no subtitles, no watermark.`.replace(/\s+/g,' ').trim()}
+function omniPrompt(sc){const k=K(),ch=charsOf(sc),b=sc.beats_en||[];
+ const L=[`10-second ${k.rasio==='9:16'?'vertical 9:16':'horizontal 16:9'} clip from ${an(dramaEn())}. ${gayaEn()}.`,
+ `Setting: ${sc.visual_en||sc.lokasi}. ${sc.waktu?'Time: '+sc.waktu+'. ':''}World: ${eraEn()}.`];
+ if(ch.length)L.push('Characters:\n'+ch.map(c=>`- ${c.nama}${c.img?` (match reference image of ${c.nama})`:''}: ${charLine(c)||'as in reference'}`).join('\n'));
+ L.push(`Camera: ${sc.kamera_en||'medium shot'}.`);
+ L.push(`Timeline:\n0–3s: ${b[0]||sc.aksi}\n3–7s: ${b[1]||''}\n7–10s: ${b[2]||''}`);
+ if((sc.dialog||[]).length)L.push('Dialogue (spoken in '+langEn().replace(/\s*\(.*\)/,'')+', lip-synced):\n'+sc.dialog.map(d=>`${d.tokoh} (${sc.emosi||'emotional'}): "${d.teks}"`).join('\n'));
+ L.push(`Audio: ${sc.audio_en||'ambient room tone, subtle dramatic score'}.`);
+ L.push('Keep faces, hairstyles and outfits consistent with the character descriptions. No on-screen text, no subtitles, no watermark.');
+ return L.join('\n\n')}
+
+/* ---------- AI ---------- */
+function parseJ(t){const a=t.indexOf('{'),z=t.lastIndexOf('}');if(a<0)throw new Error('Jawaban AI tidak berisi JSON');return JSON.parse(t.slice(a,z+1))}
+async function ask(p,tier){if(!AI)throw new Error('AI tidak tersedia');const r=await AI(p,{modelTier:tier||'default',cache:false});return parseJ(r.text)}
+const latarTxt=()=>`${countryName()} · ${K().era===CUSTOM?'latar custom':K().era}${K().latar_custom?' — '+K().latar_custom:''}`;
+const refTxt=()=>[...(K().ref||[]),K().ref_lain].filter(Boolean).join(', ')||'-';
+const brief=()=>{const k=K();return `Judul: ${k.judul||'-'}\nGenre: ${genreTxt()}\nNegara & latar: ${latarTxt()}\nNada: ${k.nada}\nReferensi gaya: ${refTxt()}\nGaya visual: ${gayaEn()}\nLogline: ${k.logline||'-'}\nSinopsis: ${k.sinopsis||'-'}\nBahasa dialog: ${bhs()}\nKarakter:\n${S.karakter.map(c=>`- ${c.nama} (${c.peran}): ${c.deskripsi} | visual: ${c.visual_en}${xtra(c)?' | '+xtra(c):''}`).join('\n')}`};
+const role=()=>`Kamu penulis skenario drama pendek vertikal yang viral (format seperti dracin/duanju: hook di detik pertama, konflik tajam, twist, pembalikan status, cliffhanger). Sesuaikan cerita, nama, budaya, agama, adat, lokasi, status sosial, dan cara bicara dengan negara/budaya: ${countryName()} (latar: ${latarTxt()}). Referensi gaya: ${refTxt()}. Balas HANYA dengan JSON valid tanpa teks lain dan tanpa markdown.`;
+const xKeys=()=>[...new Set(S.karakter.flatMap(c=>(c.extra||[]).map(x=>x.k).filter(Boolean)))];
+const nameStyle=()=>(OPT.neg[K().negara]||{}).n||'nama yang sesuai budaya negara tersebut';
+const toExtra=a=>Array.isArray(a)?a.filter(x=>x&&x.k).map(x=>({k:String(x.k),v:String(x.v??'')})):[];
+function busy(btn,st,msg){btn.disabled=!!msg;$(st).textContent=msg||''}
+async function run(btn,st,msg,fn){if(btn.disabled)return;busy(btn,st,msg);try{await fn()}catch(e){$(st).textContent='Gagal: '+(e.message||e.code||e)+(e.code==='rate_limited'?' — tunggu sebentar lalu coba lagi.':'');btn.disabled=false;return}busy(btn,st,'')}
+
+$('#genKonsep').onclick=e=>run(e.currentTarget,'#st-konsep','AI sedang menyusun konsep dan karakter…',async()=>{const k=K();
+ const j=await ask(`${role()}\n\nBrief:\nIde: ${k.ide}\nGenre: ${genreTxt()}\nNegara & latar: ${latarTxt()}\nNada: ${k.nada}\nGaya visual: ${k.gaya}\nReferensi gaya: ${refTxt()}\nJumlah episode: ${k.episode}, tiap episode ${k.scene*10} detik.\nBahasa dialog: ${bhs()}\n\nSkema JSON:\n{"judul":"","logline":"1 kalimat","sinopsis":"4-6 kalimat","hook":"apa yang terlihat di 10 detik pertama episode 1","gaya_visual_en":"1 English sentence: look, lighting, color grade, lens (no country names)","karakter":[{"nama":"${nameStyle()}","peran":"","deskripsi":"Bahasa Indonesia: usia, asal/suku, sifat, motivasi","visual_en":"English, very specific and fixed: age, ethnicity matching ${countryName()}, build, face, hair, distinctive mark, signature outfit and accessories fitting the setting"${xKeys().length?`,"extra":[${xKeys().map(x=>`{"k":${JSON.stringify(x)},"v":"isi"}`).join(',')}]`:''}}]}\nBuat 3-6 karakter yang nama, etnis, pakaian, dan profesinya cocok dengan ${countryName()} pada latar tersebut. Semua field berbahasa Indonesia kecuali yang berakhiran _en.`,'complex');
+ Object.assign(k,{judul:j.judul||k.judul,logline:j.logline||'',sinopsis:j.sinopsis||'',hook:j.hook||'',gaya_en:j.gaya_visual_en||k.gaya_en});
+ if(Array.isArray(j.karakter)&&j.karakter.length){S.karakter=j.karakter.map(c=>({id:uid(),nama:c.nama||'',peran:c.peran||'',deskripsi:c.deskripsi||'',visual_en:c.visual_en||'',img:'',extra:toExtra(c.extra)}));S.charLatar=latarKey()}
+ S.eps=[];save();renderAll();toast('Konsep siap. Lanjut ke karakter dan outline.')});
+
+$('#genOutline').onclick=e=>run(e.currentTarget,'#st-ep','',async()=>{const k=K(),N=+k.episode||10;let from=S.eps.length+1;if(from>N){S.eps=[];from=1}
+ while(from<=N){const to=Math.min(N,from+9);$('#st-ep').textContent=`AI menulis outline episode ${from}–${to} dari ${N}…`;
+  const prev=S.eps.slice(-5).map(x=>`Ep ${S.eps.indexOf(x)+1}: ${x.judul} — ${x.ringkasan} | cliffhanger: ${x.cliffhanger}`).join('\n');
+  const j=await ask(`${role()}\n\n${brief()}\n\nTotal ${N} episode, tiap episode ${k.scene*10} detik (${k.scene} scene x 10 detik). ${prev?'Episode sebelumnya:\n'+prev+'\n':''}\nTulis outline episode ${from} sampai ${to}. Jaga eskalasi: reveal identitas, tamparan balik, kesalahpahaman, twist besar sekitar 1/3 dan 2/3 cerita, klimaks dan penyelesaian di episode terakhir.\nSkema: {"episodes":[{"no":${from},"judul":"","ringkasan":"2-3 kalimat","cliffhanger":"1 kalimat"}]}`,'default');
+  (j.episodes||[]).forEach(x=>S.eps.push({id:uid(),judul:x.judul||'',ringkasan:x.ringkasan||'',cliffhanger:x.cliffhanger||'',scenes:[]}));
+  from=to+1;save();renderEps()}});
+
+const SC_SCHEMA=`{"lokasi":"Bahasa Indonesia","waktu":"Pagi/Siang/Sore/Malam","kamera_en":"English shot size + camera movement","aksi":"Bahasa Indonesia 1-2 kalimat","beats_en":["0-3s English","3-7s English","7-10s English"],"visual_en":"English keyframe: setting, composition, who stands where, expressions, lighting","tokoh":["nama persis dari daftar karakter"],"dialog":[{"tokoh":"","teks":"dalam bahasa dialog","arti":"terjemahan Indonesia"}],"audio_en":"English: ambience, SFX, music cue","emosi":"Bahasa Indonesia"}`;
+const toScene=x=>({id:uid(),lokasi:x.lokasi||'',waktu:x.waktu||'',kamera_en:x.kamera_en||'',aksi:x.aksi||'',beats_en:(x.beats_en||[]).slice(0,3),visual_en:x.visual_en||'',tokoh:x.tokoh||[],dialog:(x.dialog||[]).filter(d=>d&&d.teks),audio_en:x.audio_en||'',emosi:x.emosi||'',img:''});
+async function genEp(i){const k=K(),ep=S.eps[i],n=+k.scene||6,prev=S.eps[i-1],last=prev&&prev.scenes[prev.scenes.length-1];
+ const j=await ask(`${role()}\n\n${brief()}\n\nEpisode ${i+1}: ${ep.judul}\nRingkasan: ${ep.ringkasan}\nCliffhanger: ${ep.cliffhanger}\n${prev?`Episode sebelumnya berakhir: ${prev.cliffhanger}${last?' | scene terakhir: '+last.aksi:''}`:''}\n\nPecah episode ini menjadi tepat ${n} scene. Setiap scene = satu klip video tepat 10 detik di Gemini Omni Flash, jadi aksinya harus muat 10 detik dan bisa difilmkan dalam satu shot. Scene 1 = hook yang langsung menyambung; scene terakhir = cliffhanger. Dialog maksimal 2 baris pendek per scene (muat diucapkan dalam 10 detik), dalam bahasa ${bhs()} (${langEn()}). Nama, sapaan (mis. Mas, Oppa, Ate, Abang), dan detail budaya harus cocok dengan ${countryName()}. Variasikan ukuran shot.\nSkema: {"scenes":[${SC_SCHEMA}]}`,'complex');
+ ep.scenes=(j.scenes||[]).map(toScene);save()}
+$('#genScenes').onclick=e=>run(e.currentTarget,'#st-b',`AI memecah episode ${S.cur+1} menjadi ${K().scene} scene…`,async()=>{await genEp(S.cur);renderBoard()});
+$('#genAll').onclick=e=>run(e.currentTarget,'#st-b','',async()=>{for(let i=0;i<S.eps.length;i++){if(S.eps[i].scenes.length)continue;$('#st-b').textContent=`Menulis scene episode ${i+1} dari ${S.eps.length}…`;await genEp(i);S.cur=i;renderBoard()}toast('Semua episode sudah punya scene')});
+async function regen(si,instr){const ep=S.eps[S.cur],sc=ep.scenes[si];
+ const j=await ask(`${role()}\n\n${brief()}\n\nEpisode ${S.cur+1}: ${ep.judul} — ${ep.ringkasan}\nScene sebelum: ${ep.scenes[si-1]?.aksi||'-'}\nScene sesudah: ${ep.scenes[si+1]?.aksi||'-'}\nScene saat ini: ${JSON.stringify({...sc,img:undefined})}\n\nTulis ulang scene ${si+1} (tepat 10 detik, satu shot). Arahan: ${instr||'buat lebih dramatis dan sinematik'}.\nSkema: {"scene":${SC_SCHEMA}}`,'default');
+ const ns=toScene(j.scene||j);ns.img=sc.img;ep.scenes[si]=ns;save();renderBoard()}
+
+/* ---------- render ---------- */
+function fillSel(id,list){$(id).innerHTML=list.map(v=>`<option>${esc(v)}</option>`).join('')}
+fillSel('#k-genre',OPT.genre);fillSel('#k-era',Object.keys(OPT.era));fillSel('#k-neg',Object.keys(OPT.neg));fillSel('#k-bhs',Object.keys(OPT.lang));fillSel('#k-nada',OPT.nada);fillSel('#k-gaya',Object.keys(OPT.gaya));
+function cxShow(){document.querySelectorAll('.cx').forEach(el=>el.hidden=K()[el.dataset.for]!==CUSTOM)}
+function renderRefs(){$('#refs').innerHTML=Object.keys(OPT.ref).map(r=>`<button type="button" class="chip" data-ref="${esc(r)}" aria-pressed="${(K().ref||[]).includes(r)}">${esc(r)}</button>`).join('')}
+function renderKonsep(){document.querySelectorAll('[data-k]').forEach(el=>{el.value=K()[el.dataset.k]??''});cxShow();renderRefs();dur()}
+$('#refs').onclick=e=>{const b=e.target.closest('[data-ref]');if(!b)return;const k=K(),r=b.dataset.ref;k.ref=k.ref.includes(r)?k.ref.filter(x=>x!==r):[...k.ref,r];b.setAttribute('aria-pressed',k.ref.includes(r));save()};
+function dur(){const k=K(),s=(+k.scene||0)*10;$('#durasi').textContent=`${k.scene} scene × 10 detik = ${s} detik per episode · ${k.episode} episode ≈ ${Math.round(s*k.episode/60)} menit total`}
+$('#konsepForm').parentElement.addEventListener('input',e=>{const f=e.target.dataset.k;if(!f)return;const k=K();k[f]=e.target.type==='number'?+e.target.value:e.target.value;if(f==='gaya'){k.gaya_en=OPT.gaya[e.target.value];$('#k-gen').value=k.gaya_en}
+ if(f==='negara'){const n=OPT.neg[k.negara];if(n&&n.b){k.bahasa=n.b;$('#k-bhs').value=n.b}}
+ cxShow();dur();save()});
+
+function renderChars(){const lk=latarKey();$('#latarNote').innerHTML=S.karakter.length&&S.charLatar&&S.charLatar!==lk?`<div class="card warn">Karakter dibuat untuk latar <b>${esc(S.charLatar)}</b>, sedangkan konsep sekarang <b>${esc(lk)}</b>. ${AI?'Klik "Sesuaikan dengan latar" agar nama, etnis, dan kostum ikut berubah.':'Ubah nama dan deskripsi visual secara manual agar sesuai.'}</div>`:'';$('#fitChars').hidden=!AI;
+ $('#chars').innerHTML=S.karakter.length?S.karakter.map((c,i)=>`<div class="card char"><button class="slot" data-up="c${i}" aria-label="Unggah gambar ${esc(c.nama)}">${c.img?`<img src="${c.img}" alt="">`:esc((c.nama||'?')[0])}</button>
+<div class="f"><input data-c="${i}" data-f="nama" value="${esc(c.nama)}" aria-label="Nama"><input data-c="${i}" data-f="peran" value="${esc(c.peran)}" placeholder="Peran" aria-label="Peran">
+<textarea data-c="${i}" data-f="deskripsi" rows="2" aria-label="Deskripsi">${esc(c.deskripsi)}</textarea>
+<label>Visual (English)</label><textarea data-c="${i}" data-f="visual_en" rows="3">${esc(c.visual_en)}</textarea>
+<label>Kolom custom</label>${(c.extra||[]).map((x,j)=>`<div class="xrow"><input data-x="${i}" data-j="${j}" data-xf="k" value="${esc(x.k)}" placeholder="Nama kolom" list="xkeys" aria-label="Nama kolom"><input data-x="${i}" data-j="${j}" data-xf="v" value="${esc(x.v)}" placeholder="Isi" aria-label="Isi ${esc(x.k)}"><button class="btn sm" data-xdel="${i}-${j}" aria-label="Hapus kolom">×</button></div>`).join('')}
+<button class="btn sm" data-xadd="${i}" style="justify-self:start">+ Kolom</button>
+<div class="row"><button class="btn sm pri" data-cp="char" data-i="${i}">Salin prompt character sheet</button><button class="btn sm" data-del="c${i}">Hapus</button></div>
+<details><summary>Lihat prompt</summary><pre>${esc(charPrompt(c))}</pre></details></div></div>`).join(''):'<div class="empty">Belum ada karakter. Generate konsep atau tambah manual.</div>'}
+$('#chars').addEventListener('input',e=>{const t=e.target;if(t.dataset.x!=null){S.karakter[+t.dataset.x].extra[+t.dataset.j][t.dataset.xf]=t.value;save();return}if(t.dataset.c==null)return;S.karakter[+t.dataset.c][t.dataset.f]=t.value;save()});
+$('#addColAll').onclick=()=>{dlg.innerHTML=`<h3>Tambah kolom ke semua karakter</h3><label for="nk">Nama kolom</label><input id="nk" list="xkeys" placeholder="Contoh: Suku / etnis, Hijab, Suara / aksen"><p class="note">Pilih dari saran atau tulis sendiri. Isinya ikut masuk ke prompt gambar dan prompt video.</p><div class="row"><button class="btn pri" id="yes">Tambah</button><button class="btn" id="no">Batal</button></div>`;ov.classList.add('on');$('#nk').focus();$('#no').onclick=close;
+ $('#yes').onclick=()=>{const n=$('#nk').value.trim();if(!n)return;S.karakter.forEach(c=>{c.extra=c.extra||[];if(!c.extra.some(x=>x.k.toLowerCase()===n.toLowerCase()))c.extra.push({k:n,v:''})});save();close();renderChars()}};
+$('#fitChars').onclick=e=>run(e.currentTarget,'#st-c','AI menyesuaikan karakter dengan latar…',async()=>{if(!S.karakter.length)throw new Error('belum ada karakter');
+ const j=await ask(`${role()}\n\nLatar baru: ${latarTxt()}. Genre: ${genreTxt()}. Bahasa dialog: ${bhs()}.\nKarakter saat ini (JSON): ${JSON.stringify(S.karakter.map(c=>({nama:c.nama,peran:c.peran,deskripsi:c.deskripsi,visual_en:c.visual_en,extra:c.extra||[]})))}\n\nSesuaikan setiap karakter dengan latar baru: ganti nama menjadi ${nameStyle()}; sesuaikan etnis, warna kulit, rambut, pakaian, aksesori, profesi, agama/adat bila relevan, dan status sosial. Pertahankan peran, sifat inti, hubungan antartokoh, dan urutan. Isi ulang nilai extra dengan kunci yang sama.\nSkema: {"karakter":[{"nama":"","peran":"","deskripsi":"Bahasa Indonesia","visual_en":"English, very specific","extra":[{"k":"","v":""}]}]}`,'default');
+ const old=S.karakter.map(c=>c.nama),map={};
+ (j.karakter||[]).forEach((n,i)=>{const c=S.karakter[i];if(!c)return;Object.assign(c,{nama:n.nama||c.nama,peran:n.peran||c.peran,deskripsi:n.deskripsi||c.deskripsi,visual_en:n.visual_en||c.visual_en,img:''});if(Array.isArray(n.extra))c.extra=toExtra(n.extra);map[old[i]]=c.nama});
+ S.eps.forEach(ep=>ep.scenes.forEach(sc=>{sc.tokoh=(sc.tokoh||[]).map(t=>map[t]||t);(sc.dialog||[]).forEach(d=>{d.tokoh=map[d.tokoh]||d.tokoh})}));
+ S.charLatar=latarKey();save();renderChars();toast('Karakter disesuaikan. Unggah ulang gambar referensinya.')});
+
+$('#addChar').onclick=()=>{S.karakter.push({id:uid(),nama:'Tokoh baru',peran:'',deskripsi:'',visual_en:'',img:'',extra:xKeys().map(k=>({k,v:''}))});if(!S.charLatar)S.charLatar=latarKey();save();renderChars()};
+
+function renderEps(){$('#eps').innerHTML=S.eps.length?S.eps.map((x,i)=>`<div class="card ep"><div class="n">${i+1}</div><div class="f">
+<input data-e="${i}" data-f="judul" value="${esc(x.judul)}" aria-label="Judul episode ${i+1}"><textarea data-e="${i}" data-f="ringkasan" rows="2" aria-label="Ringkasan">${esc(x.ringkasan)}</textarea>
+<input data-e="${i}" data-f="cliffhanger" value="${esc(x.cliffhanger)}" placeholder="Cliffhanger" aria-label="Cliffhanger"></div>
+<div class="row" style="flex-direction:column;align-items:stretch"><span class="badge">${x.scenes.length}/${K().scene} scene</span><button class="btn sm pri" data-open="${i}">Storyboard</button><button class="btn sm" data-del="e${i}">Hapus</button></div></div>`).join(''):'<div class="empty">Belum ada episode. Klik "Generate outline" atau tambah manual.</div>'}
+$('#eps').addEventListener('input',e=>{const t=e.target;if(t.dataset.e==null)return;S.eps[+t.dataset.e][t.dataset.f]=t.value;save()});
+$('#addEp').onclick=()=>{S.eps.push({id:uid(),judul:'Episode baru',ringkasan:'',cliffhanger:'',scenes:[]});save();renderEps()};
+
+function renderBoard(){const sel=$('#epSel');sel.innerHTML=S.eps.map((x,i)=>`<option value="${i}">${i+1}. ${esc(x.judul)}</option>`).join('');
+ if(!S.eps.length){$('#bTitle').textContent='Storyboard';$('#bSum').textContent='';$('#board').innerHTML='<div class="empty">Buat outline episode dulu di langkah 3.</div>';return}
+ S.cur=Math.min(S.cur||0,S.eps.length-1);sel.value=S.cur;const ep=S.eps[S.cur];
+ $('#bTitle').textContent=`Episode ${S.cur+1}: ${ep.judul}`;$('#bSum').textContent=`${ep.ringkasan} Cliffhanger: ${ep.cliffhanger}`;
+ const w=K().rasio==='16:9'?' wide':'';
+ $('#board').innerHTML=ep.scenes.length?ep.scenes.map((sc,i)=>`<article class="scene"><button class="frame${w}" data-up="s${i}" aria-label="Unggah gambar scene ${i+1}">${sc.img?`<img src="${sc.img}" alt="">`:''}<span class="no">${i+1}</span><span class="tc">${tc(i*10)}–${tc(i*10+10)}</span>${sc.img?'':`<span class="hint">${esc(sc.aksi)}<br><b>Ketuk untuk unggah gambar hasil generate</b></span>`}</button>
+<div class="sb"><div class="loc">${esc(sc.lokasi)} · ${esc(sc.waktu)}</div><div class="cam">${esc(sc.kamera_en)} · ${esc(sc.emosi)}</div><div>${esc(sc.aksi)}</div>
+${(sc.dialog||[]).map(d=>`<div class="dl"><b>${esc(d.tokoh)}:</b> ${esc(d.teks)}<i>${esc(d.arti)}</i></div>`).join('')}
+<details><summary>Prompt gambar</summary><pre>${esc(imgPrompt(sc))}</pre></details>
+<details><summary>Prompt Omni Flash</summary><pre>${esc(omniPrompt(sc))}</pre></details>
+<div class="acts"><button class="btn sm pri" data-cp="omni" data-i="${i}">Salin Omni</button><button class="btn sm" data-cp="img" data-i="${i}">Salin gambar</button><button class="btn sm" data-edit="${i}">Edit</button>${AI?`<button class="btn sm" data-regen="${i}">Tulis ulang</button>`:''}<button class="btn sm" data-del="s${i}">Hapus</button></div></div></article>`).join(''):`<div class="empty">Episode ini belum punya scene.${AI?' Klik "Generate scene".':' Klik "Tambah scene".'}</div>`}
+$('#epSel').onchange=e=>{S.cur=+e.target.value;save();renderBoard()};
+$('#addScene').onclick=()=>{const ep=S.eps[S.cur];if(!ep)return;ep.scenes.push(toScene({lokasi:'Lokasi',waktu:'Malam',aksi:'Deskripsikan aksi 10 detik'}));save();renderBoard();openEdit(ep.scenes.length-1)};
+
+function exportTxt(){const k=K();let o=`${k.judul}\n${k.logline}\nGenre: ${genreTxt()} · ${latarTxt()} · ${k.rasio} · ${k.scene} scene x 10 dtk\n\n=== KARAKTER: PROMPT CHARACTER SHEET ===\n`;
+ S.karakter.forEach(c=>o+=`\n# ${c.nama} (${c.peran})\n${charPrompt(c)}\n`);
+ S.eps.forEach((ep,i)=>{o+=`\n\n=== EPISODE ${i+1}: ${ep.judul} ===\n${ep.ringkasan}\nCliffhanger: ${ep.cliffhanger}\n`;
+  ep.scenes.forEach((sc,j)=>{o+=`\n--- Scene ${j+1} (${tc(j*10)}–${tc(j*10+10)}) · ${sc.lokasi} ---\n[PROMPT GAMBAR]\n${imgPrompt(sc)}\n\n[PROMPT OMNI FLASH]\n${omniPrompt(sc)}\n`})});return o}
+function renderEkspor(){$('#allTxt').textContent=exportTxt()}
+
+const R={konsep:renderKonsep,karakter:renderChars,episode:renderEps,board:renderBoard,ekspor:renderEkspor};
+function go(s){S.step=s;document.querySelectorAll('#steps button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));document.querySelectorAll('main section').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));R[s]();save()}
+function renderAll(){R[S.step||'konsep']()}
+$('#steps').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.s)};
+
+/* ---------- shared actions ---------- */
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Tersalin')}catch(e){openText('Salin manual',t)}}
+let upTarget=null;
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.cp){const i=+d.i;copy(d.cp==='char'?charPrompt(S.karakter[i]):d.cp==='img'?imgPrompt(S.eps[S.cur].scenes[i]):omniPrompt(S.eps[S.cur].scenes[i]))}
+ else if(d.up){upTarget=d.up;$('#imgIn').value='';$('#imgIn').click()}
+ else if(d.open!=null){S.cur=+d.open;go('board')}
+ else if(d.edit!=null)openEdit(+d.edit);
+ else if(d.regen!=null)openRegen(+d.regen);
+ else if(d.xadd!=null){const c=S.karakter[+d.xadd];c.extra=c.extra||[];c.extra.push({k:'',v:''});save();renderChars()}
+ else if(d.xdel){const [a,j]=d.xdel.split('-').map(Number);S.karakter[a].extra.splice(j,1);save();renderChars()}
+ else if(d.del){const t=d.del[0],i=+d.del.slice(1);askConfirm('Hapus item ini?',()=>{if(t==='c'){S.karakter.splice(i,1);renderChars()}if(t==='e'){S.eps.splice(i,1);renderEps()}if(t==='s'){S.eps[S.cur].scenes.splice(i,1);renderBoard()}save()})}});
+$('#imgIn').onchange=e=>{const f=e.target.files[0];if(!f||!upTarget)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const W=420,sc=Math.min(1,W/im.width),c=document.createElement('canvas');c.width=im.width*sc;c.height=im.height*sc;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.72);const i=+upTarget.slice(1);
+ if(upTarget[0]==='c'){S.karakter[i].img=u;renderChars()}else{S.eps[S.cur].scenes[i].img=u;renderBoard()}save()};im.src=r.result};r.readAsDataURL(f)};
+
+const ov=$('#ov'),dlg=$('#dlg');const close=()=>ov.classList.remove('on');
+ov.onclick=e=>{if(e.target===ov)close()};document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+function askConfirm(m,fn){dlg.innerHTML=`<h3>${esc(m)}</h3><div class="row"><button class="btn pri" id="yes">Ya, hapus</button><button class="btn" id="no">Batal</button></div>`;ov.classList.add('on');$('#yes').onclick=()=>{close();fn()};$('#no').onclick=close}
+function openText(t,txt){dlg.innerHTML=`<h3>${esc(t)}</h3><textarea rows="12" id="tx"></textarea><button class="btn" id="no">Tutup</button>`;$('#tx').value=txt;ov.classList.add('on');$('#tx').select();$('#no').onclick=close}
+function openRegen(i){dlg.innerHTML=`<h3>Tulis ulang scene ${i+1}</h3><label for="ins">Arahan (opsional)</label><textarea id="ins" rows="3" placeholder="Contoh: tambahkan tamparan, buat Gu Chen terkejut, pakai slow motion"></textarea><div class="row"><button class="btn pri" id="yes">Tulis ulang</button><button class="btn" id="no">Batal</button></div><div class="status" id="st-r"></div>`;ov.classList.add('on');$('#no').onclick=close;
+ $('#yes').onclick=e=>run(e.currentTarget,'#st-r','AI menulis ulang…',async()=>{await regen(i,$('#ins').value);close();toast('Scene diperbarui')})}
+const F=[['lokasi','Lokasi'],['waktu','Waktu'],['kamera_en','Kamera (English)'],['emosi','Emosi'],['aksi','Aksi (Indonesia)',2],['visual_en','Visual keyframe (English)',3],['b0','0–3 detik (English)',2],['b1','3–7 detik (English)',2],['b2','7–10 detik (English)',2],['tokoh','Tokoh (pisahkan koma)'],['dialog','Dialog — satu baris: Tokoh | teks | arti',3],['audio_en','Audio (English)',2]];
+function openEdit(i){const sc=S.eps[S.cur].scenes[i],v={...sc,b0:sc.beats_en[0]||'',b1:sc.beats_en[1]||'',b2:sc.beats_en[2]||'',tokoh:(sc.tokoh||[]).join(', '),dialog:(sc.dialog||[]).map(d=>[d.tokoh,d.teks,d.arti].join(' | ')).join('\n')};
+ dlg.innerHTML=`<h3>Edit scene ${i+1} · ${tc(i*10)}–${tc(i*10+10)}</h3><div class="grid">${F.map(([k,l,r])=>`<div class="${r?'full':''}"><label for="f-${k}">${l}</label>${r?`<textarea id="f-${k}" rows="${r}"></textarea>`:`<input id="f-${k}">`}</div>`).join('')}</div><p class="note">Nama tokoh harus sama dengan nama di langkah Karakter agar deskripsi visualnya ikut masuk ke prompt.</p><div class="row"><button class="btn pri" id="yes">Simpan</button><button class="btn" id="no">Batal</button></div>`;
+ F.forEach(([k])=>$('#f-'+k).value=v[k]??'');ov.classList.add('on');$('#no').onclick=close;
+ $('#yes').onclick=()=>{const g=k=>$('#f-'+k).value.trim();Object.assign(sc,{lokasi:g('lokasi'),waktu:g('waktu'),kamera_en:g('kamera_en'),emosi:g('emosi'),aksi:g('aksi'),visual_en:g('visual_en'),audio_en:g('audio_en'),beats_en:[g('b0'),g('b1'),g('b2')],tokoh:g('tokoh').split(',').map(s=>s.trim()).filter(Boolean),dialog:g('dialog').split('\n').filter(l=>l.trim()).map(l=>{const p=l.split('|').map(s=>s.trim());return{tokoh:p[0]||'',teks:p[1]||'',arti:p[2]||''}})});save();close();renderBoard()}}
+
+$('#copyAll').onclick=()=>copy(exportTxt());
+const fname=()=>(K().judul||'dracin').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').slice(0,50)||'dracin';
+async function saveFile(n,data){if(!DL)return;try{await DL.save({filename:n,data})}catch(e){toast('Unduhan dibatalkan')}}
+$('#dlTxt').onclick=()=>saveFile(fname()+'-prompts.txt',exportTxt());
+$('#dlJson').onclick=()=>saveFile(fname()+'.json',JSON.stringify(S,null,1));
+$('#imp').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const j=JSON.parse(t);if(!j.konsep||!Array.isArray(j.eps))throw 0;S=migrate(j);save();go('konsep');toast('Proyek diimpor')}).catch(()=>toast('File .json tidak valid'))};
+$('#reset').onclick=()=>askConfirm('Mulai proyek baru? Proyek ini akan diganti (unduh .json dulu bila perlu).',()=>{S={step:'konsep',cur:0,konsep:{...SAMPLE.konsep,ide:'',judul:'',logline:'',sinopsis:'',hook:''},karakter:[],eps:[],charLatar:''};save();go('konsep')});
+
+go(S.step||'konsep');
+}
+</script>
+</body>
+</html>
